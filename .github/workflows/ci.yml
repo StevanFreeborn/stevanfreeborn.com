@@ -1,0 +1,26 @@
+name: CI
+on:
+  pull_request:
+    branches:
+      - main
+jobs:
+  build-and-test:
+    name: Build & Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+      - name: Restore Dependencies
+        run: dotnet restore
+      - name: Build Solution
+        run: dotnet build -c Release --no-restore
+      - name: Install Playwright Browsers
+        run: pwsh tests/StevanFreeborn.E2E.Tests/bin/Release/net11.0/playwright.ps1 install chromium --with-deps
+      - name: Run Tests
+        run: dotnet test -c Release --no-build --verbosity normal
