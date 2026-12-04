@@ -34,7 +34,15 @@ app.UseJsxCore();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 
-app.MapGet("/", () => Results.Extensions.Jsx("Home/Index"));
+app.MapGet("/", (HttpRequest request) =>
+{
+  var baseUrl = $"{request.Scheme}://{request.Host}";
+  return Results.Extensions.Jsx("Home/Index", new
+  {
+    dotNetMajorVersion = Environment.Version.Major,
+    baseUrl,
+  });
+});
 
 app.MapFallback(async context =>
 {
