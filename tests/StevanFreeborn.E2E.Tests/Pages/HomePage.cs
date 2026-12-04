@@ -6,9 +6,11 @@ public static class HomePage
 {
   public static INavigable Route => PageRoute.From("/");
 
-  public static IPerceptible HeroImage => UiElement.From("img[src='/images/home-image.png']");
-  public static IClickable PodcastDropdown => UiElement.From("a.dropdown-toggle:has-text('Podcast')");
-  public static IPerceptible AfterBedtimeLink => UiElement.From("a.dropdown-item:has-text('After Bedtime')");
-  public static IPerceptible DadSpeakLink => UiElement.From("a.dropdown-item:has-text('Dad Speak')");
-  public static IReadable JoinCtaButton => UiElement.From("a.cta-button:has-text('JOIN!')");
+  public static IReadable Heading => UiElement.From("h1.site-title");
+  public static IPerceptible Avatar => UiElement.From("img.avatar");
+  public static IReadable JournalLink => UiElement.From("a.link-row[href='https://blog.stevanfreeborn.com/']");
+  public static IReadable ResumeLink => UiElement.From("a.link-row[href='https://resume.stevanfreeborn.com/']");
+  public static IReadable LinksPageLink => UiElement.From("a.link-row[href='https://links.stevanfreeborn.com/']");
+  public static IReadable CodeLink => UiElement.From("footer a:has-text('Code')");
+  public static IReadable EmailLink => UiElement.From("footer a:has-text('Email')");
 }

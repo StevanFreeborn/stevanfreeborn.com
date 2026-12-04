@@ -28,12 +28,15 @@ public sealed class WebEndpointsTests : IClassFixture<WebApplicationFactory<Prog
     response.Content.Headers.ContentType?.MediaType.Should().Be("text/html");
 
     var html = await response.Content.ReadAsStringAsync(ct);
-    html.Should().Contain("<title>Stevan Freeborn</title>");
-    html.Should().Contain("Hi I’m Stevan!");
-    html.Should().Contain("https://sendfox.com/lp/1jjz0k");
-    html.Should().Contain("After Bedtime");
-    html.Should().Contain("Dad Speak");
-    html.Should().Contain("https://github.com/StevanFreeborn");
+    html.Should().Contain("<title>Stevan Freeborn | Software Engineer, Husband, &amp; Dad</title>");
+    html.Should().Contain("http://localhost/og-image.png");
+    html.Should().Contain("stevan freeborn");
+    html.Should().Contain("Hi, I’m Stevan.");
+    html.Should().Contain("https://github.com/StevanFreeborn.png");
+    html.Should().Contain("https://blog.stevanfreeborn.com/");
+    html.Should().Contain("https://resume.stevanfreeborn.com/");
+    html.Should().Contain("https://links.stevanfreeborn.com/");
+    html.Should().Contain("https://github.com/StevanFreeborn/stevanfreeborn.com");
   }
 
   [Fact]
@@ -66,7 +69,8 @@ public sealed class WebEndpointsTests : IClassFixture<WebApplicationFactory<Prog
   [InlineData("/index.css", "text/css")]
   [InlineData("/404.css", "text/css")]
   [InlineData("/favicon.ico", "image/x-icon")]
-  [InlineData("/images/home-image.png", "image/png")]
+  [InlineData("/fonts/CaskaydiaCoveNFM-Regular.woff2", "font/woff2")]
+  [InlineData("/og-image.png", "image/png")]
   public async Task GetEmbeddedStaticAsset_ReturnsSuccessAndExpectedContentType(string path, string expectedMediaType)
   {
     var response = await _client.GetAsync(path, TestContext.Current.CancellationToken);
