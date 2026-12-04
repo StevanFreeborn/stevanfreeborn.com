@@ -1,0 +1,45 @@
+## .NET / Visual Studio / VS Code / Rider
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+.vs/
+.idea/
+*.DotSettings.user
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.user
+*.suo
+*.pdb
+*.log
+*.binlog
+coverage*.json
+coverage*.xml
+coverage*.info
+appsettings*.json
+!appsettings.Example.json
+
+## Environment
+.env
+.env.*
+
+## JsxCore / Node toolchain
+node_modules/
+src/StevanFreeborn.Web/Views/tsconfig.json
+
+## Playwright
+playwright-report/
+
+## Build & container artifacts
+artifacts/
+out/
+*.tar.gz
+
+## OS
+.DS_Store
+Thumbs.db
