@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/StevanFreeborn.Web/StevanFreeborn.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/StevanFreeborn.Web.Tests/StevanFreeborn.Web.Tests.csproj" />
+    <Project Path="tests/StevanFreeborn.E2E.Tests/StevanFreeborn.E2E.Tests.csproj" />
+  </Folder>
+</Solution>
