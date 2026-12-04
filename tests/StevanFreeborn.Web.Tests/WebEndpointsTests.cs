@@ -1,0 +1,77 @@
+using System.Net;
+
+using Microsoft.AspNetCore.Mvc.Testing;
+
+namespace StevanFreeborn.Web.Tests;
+
+public sealed class WebEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
+{
+  private readonly HttpClient _client;
+
+  public WebEndpointsTests(WebApplicationFactory<Program> factory)
+  {
+    ArgumentNullException.ThrowIfNull(factory);
+
+    _client = factory.CreateClient(new WebApplicationFactoryClientOptions
+    {
+      AllowAutoRedirect = false,
+    });
+  }
+
+  [Fact]
+  public async Task GetHome_ReturnsSuccessAndExpectedContent()
+  {
+    var ct = TestContext.Current.CancellationToken;
+    var response = await _client.GetAsync("/", ct);
+
+    response.StatusCode.Should().Be(HttpStatusCode.OK);
+    response.Content.Headers.ContentType?.MediaType.Should().Be("text/html");
+
+    var html = await response.Content.ReadAsStringAsync(ct);
+    html.Should().Contain("<title>Stevan Freeborn</title>");
+    html.Should().Contain("Hi I’m Stevan!");
+    html.Should().Contain("https://sendfox.com/lp/1jjz0k");
+    html.Should().Contain("After Bedtime");
+    html.Should().Contain("Dad Speak");
+    html.Should().Contain("https://github.com/StevanFreeborn");
+  }
+
+  [Fact]
+  public async Task GetUnknownRoute_ReturnsNotFoundWithSadMacPage()
+  {
+    var ct = TestContext.Current.CancellationToken;
+    var response = await _client.GetAsync("/does-not-exist", ct);
+
+    response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    response.Content.Headers.ContentType?.MediaType.Should().Be("text/html");
+
+    var html = await response.Content.ReadAsStringAsync(ct);
+    html.Should().Contain("sad-mac");
+    html.Should().Contain("Error 404: Not Found");
+    html.Should().Contain("Go to home page.");
+  }
+
+  [Fact]
+  public async Task GetHealth_ReturnsHealthy()
+  {
+    var ct = TestContext.Current.CancellationToken;
+    var response = await _client.GetAsync("/health", ct);
+
+    response.StatusCode.Should().Be(HttpStatusCode.OK);
+    var body = await response.Content.ReadAsStringAsync(ct);
+    body.Should().Contain("healthy");
+  }
+
+  [Theory]
+  [InlineData("/index.css", "text/css")]
+  [InlineData("/404.css", "text/css")]
+  [InlineData("/favicon.ico", "image/x-icon")]
+  [InlineData("/images/home-image.png", "image/png")]
+  public async Task GetEmbeddedStaticAsset_ReturnsSuccessAndExpectedContentType(string path, string expectedMediaType)
+  {
+    var response = await _client.GetAsync(path, TestContext.Current.CancellationToken);
+
+    response.StatusCode.Should().Be(HttpStatusCode.OK);
+    response.Content.Headers.ContentType?.MediaType.Should().Be(expectedMediaType);
+  }
+}
