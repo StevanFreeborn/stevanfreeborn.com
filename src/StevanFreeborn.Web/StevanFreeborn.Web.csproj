@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <EnableSdkContainerSupport>true</EnableSdkContainerSupport>
+    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled-extra</ContainerBaseImage>
+    <ContainerRepository>stevanfreeborn.com</ContainerRepository>
+    <NoWarn>$(NoWarn);NU1902;NU1903</NoWarn>
+
+    <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
+    <JsxCoreCompileOnBuild>true</JsxCoreCompileOnBuild>
+    <JsxCoreTypeChecking>error</JsxCoreTypeChecking>
+
+    <PublishProfile Condition="'$(PublishProfile)' == '' and '$(PublishContainer)' == 'true'">DefaultContainer</PublishProfile>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and ('$(PublishContainer)' == 'true' or '$(PublishProfile)' == 'DefaultContainer')">linux-arm64</RuntimeIdentifier>
+    <SelfContained Condition="'$(PublishContainer)' == 'true' or '$(PublishProfile)' == 'DefaultContainer'">false</SelfContained>
+    <SatelliteResourceLanguages Condition="'$(PublishContainer)' == 'true' or '$(PublishProfile)' == 'DefaultContainer'">en</SatelliteResourceLanguages>
+    <DebugType Condition="'$(PublishContainer)' == 'true' or '$(PublishProfile)' == 'DefaultContainer'">none</DebugType>
+    <DebugSymbols Condition="'$(PublishContainer)' == 'true' or '$(PublishProfile)' == 'DefaultContainer'">false</DebugSymbols>
+
+    <_BuildTimestamp>$([System.DateTime]::UtcNow.ToString("yyyyMMdd-HHmmss"))</_BuildTimestamp>
+  </PropertyGroup>
+
+  <Target Name="ResolveContainerTags"
+          BeforeTargets="_CreateContainerConfiguration;CreateContainer;PublishContainer;ComputeContainerConfig"
+          DependsOnTargets="ResolveGitCommitShaMetadata">
+    <PropertyGroup>
+      <GeneratedImageTag>site-$(_BuildTimestamp)-$(GitCommitSha)</GeneratedImageTag>
+      <ContainerImageTags Condition="'$(ContainerImageTags)' == ''">$(GeneratedImageTag);latest</ContainerImageTags>
+    </PropertyGroup>
+    <Message Importance="high" Text="Container Image Tags: $(ContainerImageTags)" />
+  </Target>
+
+  <ItemGroup>
+    <ContainerPort Include="8080" Type="tcp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="JsxCore" />
+    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="wwwroot\**\*" />
+    <EmbeddedResource Include="wwwroot\**\*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="StevanFreeborn.Web.Tests" />
+    <InternalsVisibleTo Include="StevanFreeborn.E2E.Tests" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(PublishContainer)' == 'true' or '$(PublishProfile)' == 'DefaultContainer'">
+    <Content Update="appsettings*.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+</Project>
