@@ -2,9 +2,10 @@
 
   <PropertyGroup>
     <EnableSdkContainerSupport>true</EnableSdkContainerSupport>
-    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled-extra</ContainerBaseImage>
+    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled</ContainerBaseImage>
     <ContainerRepository>stevanfreeborn.com</ContainerRepository>
-    <NoWarn>$(NoWarn);NU1902;NU1903</NoWarn>
+    <ContainerUser>root</ContainerUser>
+    <InvariantGlobalization>true</InvariantGlobalization>
 
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
     <JsxCoreCompileOnBuild>true</JsxCoreCompileOnBuild>
