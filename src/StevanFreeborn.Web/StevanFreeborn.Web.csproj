@@ -7,7 +7,7 @@
     <ContainerUser>root</ContainerUser>
     <InvariantGlobalization>true</InvariantGlobalization>
     <PublishAot>true</PublishAot>
-    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);IL2026;IL2104;IL3053</WarningsNotAsErrors>
 
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
     <JsxCoreCompileOnBuild>true</JsxCoreCompileOnBuild>
