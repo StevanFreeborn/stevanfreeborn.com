@@ -1,0 +1,3 @@
+[submodule "lib/JsxCore"]
+	path = lib/JsxCore
+	url = https://github.com/StevanFreeborn/JsxCore.git
