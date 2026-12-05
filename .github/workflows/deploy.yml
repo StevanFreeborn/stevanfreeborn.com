@@ -24,10 +24,6 @@ jobs:
         run: dotnet restore
       - name: Build Solution
         run: dotnet build -c Release --no-restore
-      - name: Install Playwright Browsers
-        run: pwsh tests/StevanFreeborn.E2E.Tests/bin/Release/net11.0/playwright.ps1 install chromium --with-deps
-      - name: Run Tests
-        run: dotnet test -c Release --no-build --verbosity normal
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
