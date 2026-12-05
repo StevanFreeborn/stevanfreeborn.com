@@ -10,12 +10,15 @@ env:
 jobs:
   build-and-deploy:
     name: Publish Container & Deploy
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          submodules: recursive
+      - name: Install Native AOT Linker Dependencies
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v6
         with:
