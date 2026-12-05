@@ -9,7 +9,7 @@ env:
   CONTAINER_NAME: stevanfreeborn.com
 jobs:
   build-and-deploy:
-    name: Test, Publish Container & Deploy
+    name: Publish Container & Deploy
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
