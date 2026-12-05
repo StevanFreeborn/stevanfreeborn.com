@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 using JsxCore;
 using JsxCore.Hosting;
 using JsxCore.Mvc;
@@ -6,6 +8,10 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.ConfigureHttpJsonOptions(options =>
+  options.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonSerializerContext.Default)
+);
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
@@ -17,6 +23,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 builder.AddJsxCore(options =>
 {
   options.DefaultRenderMode = RenderMode.Server;
+  options.JsonSerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonSerializerContext.Default);
 });
 
 var app = builder.Build();
@@ -32,16 +39,12 @@ app.UseStaticFiles(new StaticFileOptions
 
 app.UseJsxCore();
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
+app.MapGet("/health", () => Results.Ok(new HealthResponse("healthy")));
 
 app.MapGet("/", (HttpRequest request) =>
 {
   var baseUrl = $"{request.Scheme}://{request.Host}";
-  return Results.Extensions.Jsx("Home/Index", new
-  {
-    dotNetMajorVersion = Environment.Version.Major,
-    baseUrl,
-  });
+  return Results.Extensions.Jsx("Home/Index", new HomeViewModel(Environment.Version.Major, baseUrl));
 });
 
 app.MapFallback(async context =>
@@ -56,3 +59,15 @@ app.MapFallback(async context =>
 });
 
 await app.RunAsync().ConfigureAwait(false);
+
+#pragma warning disable CA1515
+public sealed partial class Program;
+#pragma warning restore CA1515
+
+internal sealed record HealthResponse(string Status);
+
+internal sealed record HomeViewModel(int DotNetMajorVersion, string BaseUrl);
+
+[JsonSerializable(typeof(HealthResponse))]
+[JsonSerializable(typeof(HomeViewModel))]
+internal sealed partial class AppJsonSerializerContext : JsonSerializerContext;
