@@ -50,7 +50,7 @@
   </PropertyGroup>
 
   <Target Name="BuildJsxCoreTool"
-          BeforeTargets="JsxCoreCompileViews"
+          BeforeTargets="JsxCoreAnalyse"
           Condition="!Exists('$(JsxCoreToolPath)')">
     <Exec Command="dotnet build &quot;$(MSBuildThisFileDirectory)..\..\lib\JsxCore\src\JsxCore.Tool\JsxCore.Tool.csproj&quot; -c $(Configuration) --nologo -v quiet" />
   </Target>
