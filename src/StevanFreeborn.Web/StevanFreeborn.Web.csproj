@@ -2,10 +2,12 @@
 
   <PropertyGroup>
     <EnableSdkContainerSupport>true</EnableSdkContainerSupport>
-    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled</ContainerBaseImage>
+    <ContainerBaseImage>mcr.microsoft.com/dotnet/runtime-deps:11.0-resolute-chiseled</ContainerBaseImage>
     <ContainerRepository>stevanfreeborn.com</ContainerRepository>
     <ContainerUser>root</ContainerUser>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishAot>true</PublishAot>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
 
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
     <JsxCoreCompileOnBuild>true</JsxCoreCompileOnBuild>
@@ -13,7 +15,7 @@
 
     <PublishProfile Condition="'$(PublishProfile)' == '' and '$(PublishContainer)' == 'true'">DefaultContainer</PublishProfile>
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and ('$(PublishContainer)' == 'true' or '$(PublishProfile)' == 'DefaultContainer')">linux-arm64</RuntimeIdentifier>
-    <SelfContained Condition="'$(PublishContainer)' == 'true' or '$(PublishProfile)' == 'DefaultContainer'">false</SelfContained>
+    <SelfContained Condition="'$(PublishContainer)' == 'true' or '$(PublishProfile)' == 'DefaultContainer'">true</SelfContained>
     <SatelliteResourceLanguages Condition="'$(PublishContainer)' == 'true' or '$(PublishProfile)' == 'DefaultContainer'">en</SatelliteResourceLanguages>
     <DebugType Condition="'$(PublishContainer)' == 'true' or '$(PublishProfile)' == 'DefaultContainer'">none</DebugType>
     <DebugSymbols Condition="'$(PublishContainer)' == 'true' or '$(PublishProfile)' == 'DefaultContainer'">false</DebugSymbols>
@@ -36,9 +38,24 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="JsxCore" />
+    <ProjectReference Include="..\..\lib\JsxCore\src\JsxCore\JsxCore.csproj" />
+    <ProjectReference Include="..\..\lib\JsxCore\src\JsxCore.Analyzers\JsxCore.Analyzers.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" />
   </ItemGroup>
+
+  <PropertyGroup>
+    <JsxCoreToolsDirectory>$(MSBuildThisFileDirectory)..\..\lib\JsxCore\src\JsxCore\Assets\</JsxCoreToolsDirectory>
+    <JsxCoreToolPath>$(MSBuildThisFileDirectory)..\..\lib\JsxCore\src\JsxCore.Tool\bin\$(Configuration)\net8.0\JsxCore.Tool.dll</JsxCoreToolPath>
+  </PropertyGroup>
+
+  <Target Name="BuildJsxCoreTool"
+          BeforeTargets="JsxCoreCompileViews"
+          Condition="!Exists('$(JsxCoreToolPath)')">
+    <Exec Command="dotnet build &quot;$(MSBuildThisFileDirectory)..\..\lib\JsxCore\src\JsxCore.Tool\JsxCore.Tool.csproj&quot; -c $(Configuration) --nologo -v quiet" />
+  </Target>
+
+  <Import Project="..\..\lib\JsxCore\src\JsxCore\build\JsxCore.targets" />
 
   <ItemGroup>
     <Content Remove="wwwroot\**\*" />
