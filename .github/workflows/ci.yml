@@ -13,6 +13,8 @@ jobs:
         with:
           fetch-depth: 0
           submodules: recursive
+      - name: Install Native AOT Linker Dependencies
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v6
         with:
@@ -21,6 +23,8 @@ jobs:
         run: dotnet restore
       - name: Build Solution
         run: dotnet build -c Release --no-restore
+      - name: Publish Native AOT
+        run: dotnet publish src/StevanFreeborn.Web/StevanFreeborn.Web.csproj -c Release --no-restore
       - name: Install Playwright Browsers
         run: pwsh tests/StevanFreeborn.E2E.Tests/bin/Release/net11.0/playwright.ps1 install chromium --with-deps
       - name: Run Tests
