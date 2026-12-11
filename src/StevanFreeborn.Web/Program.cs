@@ -74,16 +74,11 @@ app.MapGet("/", (HttpRequest request) =>
   return Results.Extensions.Jsx("Home/Index", new HomeViewModel(Environment.Version.Major, baseUrl, assetVersion));
 });
 
-app.MapFallback(async context =>
-{
-  context.Response.OnStarting(() =>
-  {
-    context.Response.StatusCode = StatusCodes.Status404NotFound;
-    return Task.CompletedTask;
-  });
-
-  await Results.Extensions.Jsx("Error/NotFound", new NotFoundViewModel(assetVersion)).ExecuteAsync(context).ConfigureAwait(false);
-});
+app.MapFallback(() => Results.Extensions.Jsx(
+  "Error/NotFound",
+  new NotFoundViewModel(assetVersion),
+  result => result.StatusCode = StatusCodes.Status404NotFound
+));
 
 await app.RunAsync().ConfigureAwait(false);
 
