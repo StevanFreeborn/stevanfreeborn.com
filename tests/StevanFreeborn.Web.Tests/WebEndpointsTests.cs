@@ -30,6 +30,7 @@ public sealed class WebEndpointsTests : IClassFixture<WebApplicationFactory<Prog
     var html = await response.Content.ReadAsStringAsync(ct);
     html.Should().Contain("<title>Stevan Freeborn | Software Engineer, Husband, &amp; Dad</title>");
     html.Should().Contain("http://localhost/og-image.png");
+    html.Should().Contain("/index.css?v=");
     html.Should().Contain("stevan freeborn");
     html.Should().Contain("Hi, I’m Stevan.");
     html.Should().Contain("https://github.com/StevanFreeborn.png");
@@ -52,6 +53,26 @@ public sealed class WebEndpointsTests : IClassFixture<WebApplicationFactory<Prog
     html.Should().Contain("sad-mac");
     html.Should().Contain("Error 404: Not Found");
     html.Should().Contain("Go to home page.");
+  }
+
+  [Fact]
+  public async Task GetVersionedStaticAsset_ReturnsImmutableCacheControl()
+  {
+    var response = await _client.GetAsync("/index.css?v=test", TestContext.Current.CancellationToken);
+
+    response.StatusCode.Should().Be(HttpStatusCode.OK);
+    response.Headers.CacheControl?.Public.Should().BeTrue();
+    response.Headers.CacheControl?.MaxAge.Should().Be(TimeSpan.FromDays(365));
+    response.Headers.CacheControl?.Extensions.Should().Contain(extension => extension.Name == "immutable");
+  }
+
+  [Fact]
+  public async Task GetUnversionedStaticAsset_ReturnsNoCache()
+  {
+    var response = await _client.GetAsync("/index.css", TestContext.Current.CancellationToken);
+
+    response.StatusCode.Should().Be(HttpStatusCode.OK);
+    response.Headers.CacheControl?.NoCache.Should().BeTrue();
   }
 
   [Fact]

@@ -1,24 +1,30 @@
 "use server";
 
+import type { ViewProps } from "dotnet:rendering";
+
 /* Credit: Jon Kantner => https://codepen.io/jkantner/pen/aPLWJm */
 
-export const head = {
+interface NotFoundModel {
+  assetVersion: string;
+}
+
+export const head = (model: NotFoundModel) => ({
   title: "Stevan Freeborn",
   meta: [{ "http-equiv": "X-UA-Compatible", content: "IE=edge" }],
   links: [
     {
       rel: "stylesheet",
-      href: "/404.css",
+      href: `/404.css?v=${model.assetVersion}`,
     },
     {
       rel: "shortcut icon",
-      href: "/favicon.ico",
+      href: `/favicon.ico?v=${model.assetVersion}`,
       type: "image/x-icon",
     },
   ],
-};
+});
 
-export default function NotFound() {
+export default function NotFound({ model }: ViewProps<NotFoundModel>) {
   return (
     <>
       <figure>
