@@ -5,6 +5,7 @@ import type { ViewProps } from "dotnet:rendering";
 interface HomeModel {
   dotNetMajorVersion: number;
   baseUrl: string;
+  assetVersion: string;
 }
 
 export const head = (model: HomeModel) => ({
@@ -27,7 +28,10 @@ export const head = (model: HomeModel) => ({
     { property: "og:type", content: "website" },
     { property: "og:url", content: `${model.baseUrl}/` },
     { property: "og:site_name", content: "Stevan Freeborn" },
-    { property: "og:image", content: `${model.baseUrl}/og-image.png` },
+    {
+      property: "og:image",
+      content: `${model.baseUrl}/og-image.png?v=${model.assetVersion}`,
+    },
     { property: "og:image:width", content: "1200" },
     { property: "og:image:height", content: "630" },
     { property: "og:image:type", content: "image/png" },
@@ -45,7 +49,10 @@ export const head = (model: HomeModel) => ({
       content:
         "Software engineer building practical .NET tools and self-hosted apps. Husband, dad, lifter, and coffee enthusiast. Start with my journal, resume, or links.",
     },
-    { name: "twitter:image", content: `${model.baseUrl}/og-image.png` },
+    {
+      name: "twitter:image",
+      content: `${model.baseUrl}/og-image.png?v=${model.assetVersion}`,
+    },
   ],
   links: [
     {
@@ -54,11 +61,11 @@ export const head = (model: HomeModel) => ({
     },
     {
       rel: "stylesheet",
-      href: "/index.css",
+      href: `/index.css?v=${model.assetVersion}`,
     },
     {
       rel: "shortcut icon",
-      href: "/favicon.ico",
+      href: `/favicon.ico?v=${model.assetVersion}`,
       type: "image/x-icon",
     },
   ],
