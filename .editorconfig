@@ -20,11 +20,11 @@ indent_size = 2
 [*.json]
 indent_size = 2
 
+[src/StevanFreeborn.Web/**.cs]
+dotnet_diagnostic.CA2007.severity = none
+
 # C# files
 [*.cs]
-
-# Resume.* namespaces match the project/domain name and do not target VB.NET consumers
-dotnet_diagnostic.CA1716.severity = none
 
 #### Core EditorConfig Options ####
 

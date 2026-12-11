@@ -36,7 +36,7 @@ var assetVersion = StaticAssetManifest.Create(typeof(Program).Assembly).Version;
 
 app.UseForwardedHeaders();
 
-// Anything that is not explicitly versioned (HTML, JSON, unversioned assets) must revalidate.
+// Anything that is not explicitly versioned must revalidate.
 app.Use(async (context, next) =>
 {
   context.Response.OnStarting(() =>
@@ -49,7 +49,7 @@ app.Use(async (context, next) =>
     return Task.CompletedTask;
   });
 
-  await next(context).ConfigureAwait(false);
+  await next(context);
 });
 
 app.UseStaticFiles(new StaticFileOptions
@@ -80,11 +80,7 @@ app.MapFallback(() => Results.Extensions.Jsx(
   result => result.StatusCode = StatusCodes.Status404NotFound
 ));
 
-await app.RunAsync().ConfigureAwait(false);
-
-#pragma warning disable CA1515
-public sealed partial class Program;
-#pragma warning restore CA1515
+await app.RunAsync();
 
 internal sealed record HealthResponse(string Status);
 
